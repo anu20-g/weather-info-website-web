@@ -1,0 +1,1 @@
+# Weather Information Website - Team 1\n\nSearch for a city and display weather information using a public API; a mock-data version can be used for offline practice.\n\n## Preview\nOpen `index.html` in any modern web browser.\n

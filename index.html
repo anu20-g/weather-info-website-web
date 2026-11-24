@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>City Weather Lookup</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="weather-box">
+        <h2>Weather Forecast</h2>
+        <div class="search-bar">
+            <input type="text" id="cityInput" placeholder="Enter city name (e.g., London, Tokyo)">
+            <button onclick="getWeather()">Search</button>
+        </div>
+        <div id="weatherReport" class="report hidden">
+            <h3 id="cityName">London</h3>
+            <div id="temp" class="temp-val">18°C</div>
+            <div id="cond" class="cond-text">Partly Cloudy</div>
+            <div class="details">
+                <span>Humidity: <b id="humidity">65%</b></span>
+                <span>Wind: <b id="wind">12 km/h</b></span>
+            </div>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
