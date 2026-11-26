@@ -3,115 +3,150 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Atmosphere | Live Meteorological Dashboard</title>
+    <title>AeroWeather &mdash; Precision Atmospheric Dashboard</title>
     <link rel="stylesheet" href="style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 </head>
 <body>
-    <div class="app-shell">
-        <header class="app-header">
-            <div class="brand">
-                <span class="icon">☁️</span>
-                <h1>Atmosphere</h1>
+    <div class="observatory-wrapper">
+        <!-- Top App Bar -->
+        <header class="top-nav">
+            <div class="nav-brand">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+                <span class="brand-title">AeroWeather</span>
+                <span class="badge-live">LIVE METRICS</span>
             </div>
-            <p class="tagline">Global Real-Time Weather Intelligence via Open-Meteo REST API</p>
+            
+            <!-- City Search Form -->
+            <form id="searchForm" class="search-form">
+                <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="searchInput" placeholder="Search city or coordinates..." autocomplete="off">
+                <button type="submit" class="search-btn">Search</button>
+            </form>
         </header>
 
-        <main class="main-content">
-            <!-- Search & Quick Cities -->
-            <section class="search-section">
-                <form id="weatherForm" class="search-form">
-                    <div class="input-wrapper">
-                        <span class="search-icon">🔍</span>
-                        <input type="text" id="cityInput" placeholder="Enter city name (e.g. Tokyo, London, Paris, New York)..." autocomplete="off" required>
-                    </div>
-                    <button type="submit" id="searchBtn" class="btn-search">Query Weather</button>
-                </form>
+        <!-- Quick City Selector Pills -->
+        <div class="quick-pill-strip">
+            <button class="city-pill active" data-city="Tokyo">Tokyo</button>
+            <button class="city-pill" data-city="New York">New York</button>
+            <button class="city-pill" data-city="London">London</button>
+            <button class="city-pill" data-city="Sydney">Sydney</button>
+            <button class="city-pill" data-city="Zurich">Zurich</button>
+        </div>
 
-                <div class="quick-chips">
-                    <span class="chip-label">Quick Search:</span>
-                    <button type="button" class="city-chip" data-city="Tokyo">Tokyo</button>
-                    <button type="button" class="city-chip" data-city="London">London</button>
-                    <button type="button" class="city-chip" data-city="New York">New York</button>
-                    <button type="button" class="city-chip" data-city="Sydney">Sydney</button>
-                    <button type="button" class="city-chip" data-city="Mumbai">Mumbai</button>
+        <!-- Notification Banner -->
+        <div id="statusAlert" class="status-alert hidden"></div>
+
+        <!-- Main Bento Dashboard -->
+        <main class="bento-dashboard" id="dashboard">
+            <!-- Left Hero Card: Current Weather -->
+            <section class="card current-card">
+                <div class="card-header">
+                    <div>
+                        <h2 id="cityName" class="location-name">Tokyo</h2>
+                        <p id="localTime" class="location-time">Updated: Just now</p>
+                    </div>
+                    <div id="conditionBadge" class="condition-badge">Clear Sky</div>
+                </div>
+
+                <div class="current-temp-block">
+                    <div id="weatherIconContainer" class="hero-icon-wrap">
+                        <!-- Dynamic SVG injected -->
+                    </div>
+                    <div class="temp-readout">
+                        <span id="currentTemp" class="temp-num">18</span>
+                        <span class="temp-degree">&deg;C</span>
+                    </div>
+                </div>
+
+                <div class="current-meta-row">
+                    <span>High: <b id="todayMax">22&deg;</b></span>
+                    <span>Low: <b id="todayMin">13&deg;</b></span>
+                    <span>Precipitation: <b id="todayPrecip">0.0 mm</b></span>
                 </div>
             </section>
 
-            <!-- Loading Spinner & Error Banner -->
-            <div id="loader" class="loader hidden">
-                <div class="spinner"></div>
-                <p>Retrieving satellite atmospheric metrics...</p>
-            </div>
-            <div id="errorBanner" class="error-banner hidden"></div>
-
-            <!-- Current Weather Hero Card -->
-            <section id="weatherCard" class="weather-card hidden">
-                <div class="card-top">
-                    <div>
-                        <h2 id="resolvedCity" class="city-name">--</h2>
-                        <p id="localTime" class="time-stamp">--</p>
-                    </div>
-                    <div id="weatherBadge" class="weather-badge">--</div>
+            <!-- Hourly Forecast Scrubber -->
+            <section class="card hourly-card">
+                <div class="card-title">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    <span>HOURLY TIMELINE FORECAST</span>
                 </div>
-
-                <div class="card-hero">
-                    <div id="weatherIcon" class="large-icon">☀️</div>
-                    <div class="temp-readout">
-                        <span id="tempValue" class="temp-val">--</span>
-                        <span class="temp-unit">°C</span>
-                    </div>
+                <div id="hourlyTrack" class="hourly-track">
+                    <!-- Populated dynamically via JS -->
                 </div>
-                <p id="conditionDesc" class="condition-summary">--</p>
+            </section>
 
-                <!-- Detailed Metrics Grid -->
-                <div class="metrics-grid">
-                    <div class="metric-item">
-                        <span class="metric-icon">🌡️</span>
-                        <div class="metric-info">
-                            <span class="metric-label">Apparent Temp</span>
-                            <span id="apparentTemp" class="metric-value">--°C</span>
-                        </div>
-                    </div>
-                    <div class="metric-item">
-                        <span class="metric-icon">💧</span>
-                        <div class="metric-info">
-                            <span class="metric-label">Relative Humidity</span>
-                            <span id="humidityVal" class="metric-value">--%</span>
-                        </div>
-                    </div>
-                    <div class="metric-item">
-                        <span class="metric-icon">💨</span>
-                        <div class="metric-info">
-                            <span class="metric-label">Wind Velocity</span>
-                            <span id="windVal" class="metric-value">-- km/h</span>
-                        </div>
-                    </div>
-                    <div class="metric-item">
-                        <span class="metric-icon">🌧️</span>
-                        <div class="metric-info">
-                            <span class="metric-label">Precipitation</span>
-                            <span id="precipVal" class="metric-value">-- mm</span>
-                        </div>
-                    </div>
+            <!-- Metric Tile 1: Wind Vector -->
+            <section class="card metric-card">
+                <div class="card-title">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12.8 19.6A2 2 0 1 0 14 16H2"/><path d="M17.5 8a2.5 2.5 0 1 1 2 4H2"/><path d="M9.8 4.4A2 2 0 1 1 11 8H2"/></svg>
+                    <span>WIND SPEED</span>
                 </div>
+                <div class="metric-big-val">
+                    <span id="windSpeed">14.2</span> <small>km/h</small>
+                </div>
+                <div class="metric-footer" id="windStatus">Gentle surface breeze</div>
+            </section>
 
-                <!-- 5-Day Outlook Forecast -->
-                <div class="forecast-section">
-                    <h3 class="forecast-title">5-Day Outlook</h3>
-                    <div id="forecastRow" class="forecast-row">
-                        <!-- Dynamically populated via JS -->
-                    </div>
+            <!-- Metric Tile 2: Relative Humidity -->
+            <section class="card metric-card">
+                <div class="card-title">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+                    <span>HUMIDITY</span>
+                </div>
+                <div class="metric-big-val">
+                    <span id="humidityVal">62</span> <small>%</small>
+                </div>
+                <div class="progress-track">
+                    <div id="humidityBar" class="progress-bar" style="width: 62%"></div>
+                </div>
+                <div class="metric-footer">Comfortable dew point</div>
+            </section>
+
+            <!-- Metric Tile 3: Apparent Temperature -->
+            <section class="card metric-card">
+                <div class="card-title">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>
+                    <span>FEELS LIKE</span>
+                </div>
+                <div class="metric-big-val">
+                    <span id="apparentTempVal">17</span> <small>&deg;C</small>
+                </div>
+                <div class="metric-footer">Similar to actual temperature</div>
+            </section>
+
+            <!-- Metric Tile 4: Barometric Pressure -->
+            <section class="card metric-card">
+                <div class="card-title">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4"/></svg>
+                    <span>PRESSURE</span>
+                </div>
+                <div class="metric-big-val">
+                    <span>1016</span> <small>hPa</small>
+                </div>
+                <div class="metric-footer">Normal sea-level barometric pressure</div>
+            </section>
+
+            <!-- 7-Day Extended Outlook (Full width on bottom) -->
+            <section class="card weekly-card">
+                <div class="card-title">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    <span>7-DAY METEOROLOGICAL FORECAST</span>
+                </div>
+                <div id="weeklyRows" class="weekly-rows">
+                    <!-- Injected dynamically via JS -->
                 </div>
             </section>
         </main>
 
-        <footer class="app-footer">
-            <p>Powered by Open-Meteo REST API • Zero API Keys • Real-Time Satellite Telemetry</p>
+        <footer class="observatory-footer">
+            <p>Data provided in real-time via Open-Meteo European Weather Satellite Grid &bull; WMO-compliant standard sensors</p>
         </footer>
     </div>
+
     <script src="script.js"></script>
 </body>
 </html>
