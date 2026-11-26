@@ -2,25 +2,115 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>City Weather Lookup</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atmosphere | Live Meteorological Dashboard</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-    <div class="weather-box">
-        <h2>Weather Forecast</h2>
-        <div class="search-bar">
-            <input type="text" id="cityInput" placeholder="Enter city name (e.g., London, Tokyo)">
-            <button onclick="getWeather()">Search</button>
-        </div>
-        <div id="weatherReport" class="report hidden">
-            <h3 id="cityName">London</h3>
-            <div id="temp" class="temp-val">18°C</div>
-            <div id="cond" class="cond-text">Partly Cloudy</div>
-            <div class="details">
-                <span>Humidity: <b id="humidity">65%</b></span>
-                <span>Wind: <b id="wind">12 km/h</b></span>
+    <div class="app-shell">
+        <header class="app-header">
+            <div class="brand">
+                <span class="icon">☁️</span>
+                <h1>Atmosphere</h1>
             </div>
-        </div>
+            <p class="tagline">Global Real-Time Weather Intelligence via Open-Meteo REST API</p>
+        </header>
+
+        <main class="main-content">
+            <!-- Search & Quick Cities -->
+            <section class="search-section">
+                <form id="weatherForm" class="search-form">
+                    <div class="input-wrapper">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" id="cityInput" placeholder="Enter city name (e.g. Tokyo, London, Paris, New York)..." autocomplete="off" required>
+                    </div>
+                    <button type="submit" id="searchBtn" class="btn-search">Query Weather</button>
+                </form>
+
+                <div class="quick-chips">
+                    <span class="chip-label">Quick Search:</span>
+                    <button type="button" class="city-chip" data-city="Tokyo">Tokyo</button>
+                    <button type="button" class="city-chip" data-city="London">London</button>
+                    <button type="button" class="city-chip" data-city="New York">New York</button>
+                    <button type="button" class="city-chip" data-city="Sydney">Sydney</button>
+                    <button type="button" class="city-chip" data-city="Mumbai">Mumbai</button>
+                </div>
+            </section>
+
+            <!-- Loading Spinner & Error Banner -->
+            <div id="loader" class="loader hidden">
+                <div class="spinner"></div>
+                <p>Retrieving satellite atmospheric metrics...</p>
+            </div>
+            <div id="errorBanner" class="error-banner hidden"></div>
+
+            <!-- Current Weather Hero Card -->
+            <section id="weatherCard" class="weather-card hidden">
+                <div class="card-top">
+                    <div>
+                        <h2 id="resolvedCity" class="city-name">--</h2>
+                        <p id="localTime" class="time-stamp">--</p>
+                    </div>
+                    <div id="weatherBadge" class="weather-badge">--</div>
+                </div>
+
+                <div class="card-hero">
+                    <div id="weatherIcon" class="large-icon">☀️</div>
+                    <div class="temp-readout">
+                        <span id="tempValue" class="temp-val">--</span>
+                        <span class="temp-unit">°C</span>
+                    </div>
+                </div>
+                <p id="conditionDesc" class="condition-summary">--</p>
+
+                <!-- Detailed Metrics Grid -->
+                <div class="metrics-grid">
+                    <div class="metric-item">
+                        <span class="metric-icon">🌡️</span>
+                        <div class="metric-info">
+                            <span class="metric-label">Apparent Temp</span>
+                            <span id="apparentTemp" class="metric-value">--°C</span>
+                        </div>
+                    </div>
+                    <div class="metric-item">
+                        <span class="metric-icon">💧</span>
+                        <div class="metric-info">
+                            <span class="metric-label">Relative Humidity</span>
+                            <span id="humidityVal" class="metric-value">--%</span>
+                        </div>
+                    </div>
+                    <div class="metric-item">
+                        <span class="metric-icon">💨</span>
+                        <div class="metric-info">
+                            <span class="metric-label">Wind Velocity</span>
+                            <span id="windVal" class="metric-value">-- km/h</span>
+                        </div>
+                    </div>
+                    <div class="metric-item">
+                        <span class="metric-icon">🌧️</span>
+                        <div class="metric-info">
+                            <span class="metric-label">Precipitation</span>
+                            <span id="precipVal" class="metric-value">-- mm</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5-Day Outlook Forecast -->
+                <div class="forecast-section">
+                    <h3 class="forecast-title">5-Day Outlook</h3>
+                    <div id="forecastRow" class="forecast-row">
+                        <!-- Dynamically populated via JS -->
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="app-footer">
+            <p>Powered by Open-Meteo REST API • Zero API Keys • Real-Time Satellite Telemetry</p>
+        </footer>
     </div>
     <script src="script.js"></script>
 </body>
